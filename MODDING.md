@@ -1422,11 +1422,12 @@ w.on('draw', (ctx) => {
 
 - **Дом:** `sofa`, `armchair`, `ctable`, `dtable`, `chair`, `bed`, `nightstand`, `wardrobe`, `bookshelf`, `sideboard`, `trunk`, `tv`, `crt`,
   `fridge`, `stove`, `counter`, `washer`, `bathtub`, `toilet`, `bsink`, `radiator`, `piano`, `plant`, `flamp`, `chandelier`, `clamp`,
-  `flpanel`, `box`.
+  `rlamp`, `flpanel`, `box`.
 - **Офис и магазин:** `desk`, `ochair`, `filing`, `cooler`, `reception`, `rack`, `vending`, `shelf`, `showcase`, `counter2`, `shopsign`,
-  `teller`, `safe`, `atm`, `wchairs`, `qline`, `ratesboard`, `banksign`, `hbed`, `medcab`, `optable`, `console`, `mimic`, `swatsign`.
+  `teller`, `safe`, `atm`, `wchairs`, `qline`, `ratesboard`, `banksign`, `hbed`, `medcab`, `optable`, `console`, `mimic`, `swatsign`, `medsign`, `karsign`, `gratebox`,
+  `monitors`, `cctv`.
 - **Улица:** `tree`, `bench`, `slamp`, `hydrant`, `trash`, `gassign`, `hvac`, `beacon`, `buoy`, `lhlamp`.
-- **Транспорт:** `car`, `policecar`, `ambulance`, `truck`, `firetruck`, `swatvan`, `forklift`, `mtruck`, `fueltruck`, `lifeboat`, `tug`, `container`.
+- **Транспорт:** `car`, `policecar`, `ambulance`, `truck`, `firetruck`, `swatvan`, `wcannon`, `forklift`, `mtruck`, `fueltruck`, `lifeboat`, `tug`, `container`.
 - **Техника:** `transformer`, `bigtrafo`, `diesel`, `press`, `lathe`, `conveyor`, `crate`, `turbine`, `condenser`, `deaerator`, `steamgen`, `gcn`, `fvu`.
 - **Военное:** `tank`, `btr`, `heli`, `sam`, `aagun`, `ammobox`, `shell`, `bunk`, `gunrack`, `mapboard`, `target`, `tanktarget`, `wreck`.
 - **Взрывоопасное:** `gascyl` (газовый баллон), `barrel` (бочка), `tnt` (ящик тротила), `boiler`, `fuelpump`, `fueltank`, `ammobox`, `shell`.

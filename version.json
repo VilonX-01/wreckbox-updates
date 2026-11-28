@@ -1,19 +1,19 @@
 {
-  "version": "2.0",
-  "date": "2026-11-13",
+  "version": "2.1",
+  "date": "2026-11-26",
   "url": "https://itslamba.itch.io/wreckbox",
   "notes": [
-    "Моды: ставьте дополнения файлом и делайте свои — даже без кода, из постройки или карты",
-    "Редактор карт: рельеф, здания, вода, свои дома для жителей, «Мои карты»",
-    "Бандиты: ограбления магазинов и банка, заложники, полиция и спецназ",
-    "Дроны: FPV и бомбер — сами находят цель или летают под вашим управлением",
-    "«Стройка»: все предметы игры в каталоге, столбы с проводами, комнаты с окнами, «Копировать»"
+    "Тюрьма: две новые карты — бунт, побег через коллектор и митинг на площади",
+    "Руины вместо щебня: дома рушатся плитами перекрытий и этажами",
+    "Графика детальнее: текстуры, свет в окнах, грунт пластами — «Высокая детализация» в Настройках",
+    "Дорога вдоль всей карты: машины едут по ней, завал и провал её перекрывают",
+    "Игра быстрее в больших городах и при отдалённой камере"
   ],
   "notes_en": [
-    "Mods: install add-ons from a file and make your own — even without code, from a building or a map",
-    "Map editor: terrain, buildings, water, your own houses for residents, “My maps”",
-    "Bandits: shop and bank robberies, hostages, police and SWAT",
-    "Drones: FPV and bomber — they find the target themselves or fly under your control",
-    "Build mode: every item in the game in one catalog, power poles, rooms with windows, “Copy”"
+    "Prison: two new maps — a riot, an escape through the sewer and a protest on the square",
+    "Ruins instead of rubble: buildings collapse into floor slabs, storey by storey",
+    "More detailed graphics: textures, lit windows, layered soil — “High detail” in Settings",
+    "A road along the whole map: cars drive on it, rubble and holes block it",
+    "Faster in big cities and with the camera zoomed out"
   ]
 }

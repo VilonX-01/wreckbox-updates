@@ -1428,11 +1428,12 @@ For `spawnItem` and `findItems` (the full list — `w.items`):
 
 - **Home:** `sofa`, `armchair`, `ctable`, `dtable`, `chair`, `bed`, `nightstand`, `wardrobe`, `bookshelf`, `sideboard`, `trunk`, `tv`, `crt`,
   `fridge`, `stove`, `counter`, `washer`, `bathtub`, `toilet`, `bsink`, `radiator`, `piano`, `plant`, `flamp`, `chandelier`, `clamp`,
-  `flpanel`, `box`.
+  `rlamp`, `flpanel`, `box`.
 - **Office & shop:** `desk`, `ochair`, `filing`, `cooler`, `reception`, `rack`, `vending`, `shelf`, `showcase`, `counter2`, `shopsign`,
-  `teller`, `safe`, `atm`, `wchairs`, `qline`, `ratesboard`, `banksign`, `hbed`, `medcab`, `optable`, `console`, `mimic`, `swatsign`.
+  `teller`, `safe`, `atm`, `wchairs`, `qline`, `ratesboard`, `banksign`, `hbed`, `medcab`, `optable`, `console`, `mimic`, `swatsign`, `medsign`, `karsign`, `gratebox`,
+  `monitors`, `cctv`.
 - **Street:** `tree`, `bench`, `slamp`, `hydrant`, `trash`, `gassign`, `hvac`, `beacon`, `buoy`, `lhlamp`.
-- **Vehicles:** `car`, `policecar`, `ambulance`, `truck`, `firetruck`, `swatvan`, `forklift`, `mtruck`, `fueltruck`, `lifeboat`, `tug`, `container`.
+- **Vehicles:** `car`, `policecar`, `ambulance`, `truck`, `firetruck`, `swatvan`, `wcannon`, `forklift`, `mtruck`, `fueltruck`, `lifeboat`, `tug`, `container`.
 - **Machinery:** `transformer`, `bigtrafo`, `diesel`, `press`, `lathe`, `conveyor`, `crate`, `turbine`, `condenser`, `deaerator`, `steamgen`, `gcn`, `fvu`.
 - **Military:** `tank`, `btr`, `heli`, `sam`, `aagun`, `ammobox`, `shell`, `bunk`, `gunrack`, `mapboard`, `target`, `tanktarget`, `wreck`.
 - **Explosive:** `gascyl` (gas cylinder), `barrel`, `tnt` (TNT crate), `boiler`, `fuelpump`, `fueltank`, `ammobox`, `shell`.
