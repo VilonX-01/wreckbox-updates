@@ -1,21 +1,21 @@
 {
-  "version": "2.2",
+  "version": "2.2.1",
   "date": "2026-12-08",
   "url": "https://itslamba.itch.io/wreckbox",
   "notes": [
+    "Вернули прежние значки панели — спасибо за отзывы! Картинки включаются в Настройках → «Значки-картинки на панели»",
     "«Фронт» (бета): синие против красных, танки, вертолёты — возьмите бойца или танк кнопкой «Управлять»",
     "Новые дома: сталинки, панельки в 16 этажей, угловой магазин, подвалы, у каждого дома — год постройки",
     "Травмы по частям тела: нажмите «Камерой» на человека — окно «Состояние» покажет, что сломано и кто это",
     "Жители не исчезают: обходят дом по улице, двери открываются и закрываются",
-    "Новые картинки: панель «Снос», шар-баба, лебёдка, дроны и метеорит",
     "Исправления по вашим отзывам: охрана в тюрьме, громкий митинг, без «блоков из ниоткуда» после обвала"
   ],
   "notes_en": [
+    "The old toolbar icons are back — thanks for the feedback! Picture icons can be turned on in Settings → “Picture icons on the toolbar”",
     "“Frontline” (beta): blue vs red, tanks, helicopters — take over a soldier or a tank with “Take control”",
     "New buildings: Stalin-era blocks, 16-storey panel towers, a corner shop, basements — every building has a year of construction",
     "Injuries by body part: click a person with the “Camera” — the “Condition” window shows what is broken and who they are",
     "Residents no longer vanish: they walk around buildings along the street, doors open and close",
-    "New art: the “Demolish” panel, wrecking ball, winch, drones and meteor",
     "Fixes from your feedback: prison guards, a louder protest, no more “blocks out of nowhere” after a collapse"
   ]
 }
