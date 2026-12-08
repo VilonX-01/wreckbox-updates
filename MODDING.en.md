@@ -136,6 +136,7 @@ The whole mod is one call, `Wreck.mod({ … })`. Inside the braces is the descri
 | `version` | Mod version: `'1.0'`, `'1.2.3'` | No |
 | `api` | Mod format version. Always `1` for now | Yes |
 | `description` | Short description in the mod’s row in the “Mods” menu, up to 220 characters (longer — cut with “…”, the full text opens with the “Learn more” button) | No |
+| `needs` | Mods this one can’t work without: `['jetpack-lib']` — section 4.16 | No |
 | `details` | Detailed description up to 4000 characters: subtleties, rules, commands, tips. Line breaks are kept. A string or in two languages. If present, the mod gets a “Learn more” button | No |
 | `setup(w)` | The function the game calls when the mod is turned on. `w` is the control panel | Yes |
 
@@ -204,7 +205,10 @@ Big disasters (meteorite, tornado, tsunami, nuclear strike…) are set by a **le
 
 A mod works only through the control panel `w`. It doesn’t see the game’s internals: in mod code, `window`, `document`, `fetch`,
 `localStorage` and other page tools are replaced with empty names. Plain JavaScript is all there: `Math`, `JSON`, `Date`, arrays,
-functions, classes.
+functions, classes, `Promise`, `Map`, `Set`, `console`; for drawing — `Path2D` and `ImageData`.
+
+A mod can’t create code from a string: `eval`, `new Function` and `setTimeout('string')` don’t work, and a mod with `import()` won’t install.
+`draw` and `hud` get a canvas with all drawing commands but without `ctx.canvas` — `hud` gives the screen size itself (`W`, `H`).
 
 For delayed actions use `w.after(seconds, function)`, not `setTimeout`: `w.after` runs on game time, stands still on pause and
 won’t fire if the mod was turned off.
@@ -239,6 +243,7 @@ Adds a button to the tool row (“Demolish”, “Build” or both), before the 
 | `hint` | Hint in the tool panel, up to 180 characters |
 | `mode` | `'destroy'` — in “Demolish” (the default), `'build'` — in “Build”, `'both'` — in both |
 | `icon` | Icon: an SVG outline (what goes into `d="…"`) in a 24 × 24 box, drawn as a line like the game’s icons. Without it — the common mod icon |
+| `key` | Hotkey: a code like `'KeyJ'` (letters `KeyA`…`KeyZ`). Works when the game itself doesn’t use that key: `J`, `L`, `O`, `Z` are free, and `Q`, `E`, `V`, `X` — while no game tool that uses them is selected. More in 4.12 |
 | `slider` | Slider: `{ label, min, max, def, unit, format }`. `min`, `max`, `def` — integers from −999 to 999; `unit` — text after the number (`'kg'`); `format(v)` — your own label: return a string |
 | `down(p)` | Finger or mouse button pressed |
 | `move(p)` | Dragging without releasing |
@@ -426,8 +431,11 @@ All of these are copies at the moment of the call.
 | `w.world` | `{ width, height, cols, rows, cell, groundY, map, seed, time, night, gravity, paused }`: world size in pixels and in cells, the usual street level (one number for the whole world; on hills and in hollows the ground is higher or lower — the top of the ground there is `w.groundY(x)`), which map and its number, world seconds, whether it’s night, gravity in g, whether the game is paused |
 | `w.camera` | `{ x, y, zoom, left, top, right, bottom }`: centre of the view, zoom, edges of the view in world pixels |
 | `w.pointer` | The pointer, like a tool’s `p`: `{ x, y, down, vx, vy, startX, startY, value }` |
+| `w.keys` | Keys held down in the game right now: a list of codes (`['KeyW', 'ShiftLeft']`) — section 4.12 |
+| `w.key(code)` | Is the key held: `w.key('KeyW')` → `true` or `false` |
 | `w.stats` | Score: `{ destroyed, damage, dead, people, hurt, debris, zombies }` — share destroyed (%), damage, dead, alive, wounded, debris pieces, zombies |
 | `w.weather` | `{ kind, level, season }`: weather (`'clear'`, `'rain'`, `'storm'`, `'fog'`, `'snow'`), its strength 0–10, the season (`'summer'`, `'autumn'`, `'winter'`, `'spring'`) |
+| `w.war` | The battle on the Front map, `null` on other maps: `{ round, winner, score, storm, points, sides }` — battle number, winner (`-1` — still fighting), wins `[blue, red]`, who is storming a base (`-1` — nobody); `points` — capture points `{ x, y, owner, progress, contested }` (`owner`: `0` blue, `1` red, `-1` neutral; `progress` from −1 to 1 — the flag is being raised by blue or red; `contested` — fighting at the point); `sides` — the sides `{ soldiers, reserve, vehicles, helicopters, jets, lost, hq, mortar }`: soldiers on the field, reserve, vehicles, helicopters and attack jets in the air, soldiers lost, how much of the HQ is left (%), whether the mortar is intact |
 | `w.settings` | Game rules (“knobs”, section 4.8) — the current multipliers |
 | `w.materials` | Materials accepted by `setBlock` — a list of names |
 | `w.items` | Items accepted by `spawnItem` — a list of names |
@@ -447,9 +455,10 @@ if (b && b.material === 'glass') w.toast('Glass here');
 People and items in a circle (without `radius` — in the whole world; no more than 400). `alive: true` — only the living; `kind` — only
 items of this kind (your short `id` or a game item name).
 
-A person: `{ id, x, y, vx, vy, hp, dead, down, burning, zombie, armed, panic, kind }` — id, point (the waist), speed, health 0–100,
+A person: `{ id, x, y, vx, vy, hp, dead, down, burning, zombie, armed, panic, kind, injuries }` — id, point (the waist), speed, health 0–100,
 whether dead, whether lying (fell, thrown), burning, a zombie, armed, panicking; `kind` — `'citizen'`, `'service'` (rescuers,
-police, guards, SWAT), `'bandit'`, `'zombie'`.
+police, guards, SWAT), `'bandit'`, `'zombie'`; `injuries` — injuries by body part `{ head, body, leftArm, rightArm, leftLeg, rightLeg }`:
+0 — fine, 1 — bruise, 2 — fracture or wound, 3 — severe injury, 4 — torn off. `w.hurtPerson` hits a random spot.
 
 An item: `{ id, kind, x, y, angle, vx, vy, width, height, mass, hp, burning, hanging }` — id, kind, centre, rotation, speed,
 size, mass, share of strength 0–1, whether it burns, whether it hangs.
@@ -597,6 +606,8 @@ The level is from 1 to 10, like the slider of that tool in the game. No more tha
 | `w.tsunami(side, level)` | Tsunami: `'left'` — wave from the left, `'right'` — from the right, no side — the game chooses (in the port — always from the sea). One tsunami at a time | 6 |
 | `w.nuke(x, y, level)` | Nuclear strike: siren, then the blast. One at a time | 4 |
 | `w.zombies(count, x)` | A crowd of zombies (1–60) comes in from beyond the edge of the screen towards point `x`. Returns how many came | 12 |
+| `w.warCall(side, what, x)` | Front: support for a side (`0` or `'blue'`, `1` or `'red'`) at point `x`, without the player's cooldown: `'artillery'` — artillery strike, `'airstrike'` — air strike (one plane at a time), `'drop'` — a helicopter drops troops on an open street, `'reinforce'` — a squad from the side's map edge. `true` — accepted; not the Front or the battle is over — `false` | |
+| `w.warSoldiers(side, count)` | Front: soldiers (1–12) for a side on top of its reserve — they come from its map edge. Returns how many came | 6 |
 | `w.setWeather(weather, strength)` | Weather: `'clear'`, `'rain'`, `'storm'`, `'fog'`, `'snow'`; strength 0–10 | |
 | `w.setNight(true / false)` | Night or day | |
 
@@ -614,6 +625,7 @@ w.after(5, () => w.lightning(x, y));
 |---|---|
 | `w.sound(name, x, y, volume, rate)` | A sound at a point in the world: your own (`addSound`) or a game one (section 10.3). Volume 0–1.5 (0.5), rate 0.25–4 (1; higher — higher pitch and shorter). No such sound — an error |
 | `w.shake(strength, x, y)` | Screen shake: strength 0–1 (0.2) |
+| `w.follow(x, y)` | The camera keeps a point at the center while the mod calls this every step (section 4.17) |
 | `w.toast(text)` | A message at the bottom of the screen (up to 140 characters) |
 | `w.log(…)` | A line in the browser’s developer console (section 7) |
 | `w.after(seconds, function)` | Do it later: after this many game seconds (up to 600) |
@@ -666,15 +678,49 @@ w.toast('Gravity ×' + w.get('gravity').toFixed(2));
 | `hurt` | A person is wounded (damage from 2) | like a person from `findPeople` plus `{ cause, damage }` |
 | `death` | A person died | like a person from `findPeople` plus `{ cause }` |
 | `impact` | A heavy piece of debris or an item hit the ground or a structure | `{ x, y, speed, mass, id, item }`: `item` — the item kind, or `''` for debris |
+| `incident` | A scenario started, changed or ended — in any mode | `{ kind, phase, x, y, … }`: what (`kind`), what happened to it (`phase`), where; details in the table below |
 | `world` | A new world: restart, another map, a save loaded | `{ map, seed, loaded, editor, data }`: `loaded` — from a save, `data` — what the mod put there in `save` |
 | `save` | The player saves the world | the mod **returns** its data: a number, a string, a list, a plain object |
+| `key` | A key is pressed or released (in the game, not in the menu or console) | `{ code, key, down, repeat, shift }`; return `true` to take the key from the game (section 4.12) |
+| `pointer` | A finger or mouse button: pressed, dragged, released | `{ id, type, x, y, sx, sy, touch, mouse, button, taken }`; return `true` on press to take the finger (section 4.12) |
+
+Scenarios in the `incident` event (`kind` → `phase` and details; `side`: `0` — blue, `1` — red):
+
+| `kind` | `phase` | Details |
+|---|---|---|
+| `'riot'` — prison riot | `'start'`, `'end'` | `count` — how many rose up; at the end `result`: `'quelled'` or `'lost'` (the inmates hold the zone), `caught` |
+| `'escape'` — prison escape | `'alarm'`, `'end'` | at the end `result`: `'escaped'`, `'part'` — some got away, `'caught'` — all caught, `'foiled'`; `escaped`, `caught` |
+| `'rally'` — rally at the prison | `'start'`, `'clash'` — police begin dispersing it, `'end'` | `count` — people on the square; at the end `result`: `'dispersed'`, `'burn'`, `'lost'`, `'over'`, `caught` |
+| `'robbery'` — robbery | `'start'`, `'end'` | `count` — robbers; at the end `result`: `'escaped'` with `loot` or `'caught'` |
+| `'horde'` — a zombie crowd came | `'start'` | `count` |
+| `'battle'` — Front: new battle | `'start'` | `round`, `score` |
+| `'capture'` — Front: capture point | `'start'` — taken, `'end'` — lost | `side`, `point` — point number (0–2) |
+| `'win'` — Front: battle over | `'end'` | `side` — the winner, `result`: `'hq'` HQ destroyed, `'hold'` all points held, `'storm'` base stormed, `'quiet'` both ran out of reserve; `score`, `round` |
+| `'air'` — Front: aircraft | `'up'` — took off, `'down'` — shot down | `side`, `what`: `'heli'` or `'jet'` (for a jet's `'up'`, x, y is its target) |
+| `'vehicle'` — Front: vehicle | `'out'` — rolled out, `'down'` — destroyed | `side`, `what`: `'tank'` or `'apc'` |
+| `'call'` — Front: support call | `'start'` | `side`, `what`: `'artillery'`, `'airstrike'`, `'drop'`, `'reinforce'`; `player` — called by the player, `mod` — by a mod |
+| `'mortar'` — Front: mortar | `'down'` — destroyed | `side` |
+
+```js
+// Front scoreboard: helicopters and vehicles destroyed on each side
+const down = [0, 0];
+w.on('incident', (e) => {
+  if ((e.kind === 'air' || e.kind === 'vehicle') && e.phase === 'down') down[e.side]++;
+  if (e.kind === 'capture' && e.phase === 'start') w.toast((e.side ? 'Red' : 'Blue') + ' took point ' + 'ABC'[e.point]);
+});
+w.on('hud', (ctx, width, height, free) => {
+  if (!w.war) return;
+  ctx.fillStyle = '#ffd23f'; ctx.font = '600 14px sans-serif';
+  ctx.fillText('Destroyed — blue: ' + down[0] + ', red: ' + down[1], free.left + 12, free.top + 16);
+});
+```
 
 Causes in `hurt` and `death` (`cause`): `'blast'`, `'blunt'`, `'fall'`, `'crush'`, `'fire'`, `'thermal'`, `'shock'`, `'electric'`,
 `'gas'`, `'suffocation'`, `'hole'` and others.
 
 How events are delivered:
 
-- `update`, `draw`, `hud` and `explode` are called immediately. The others pile up and are delivered **at the end of the game step**.
+- `update`, `draw`, `hud`, `explode`, `key` and `pointer` are called immediately. The others pile up and are delivered **at the end of the game step**.
   So a blast the mod makes in response to an event happens on the next step: a chain reaction runs by itself and doesn’t hang the game.
 - Blasts the mod makes right inside an `explode` handler don’t produce `explode` events — otherwise it would be an endless loop.
 - No more than 240 events of one kind per game step: when a thousand blocks collapse, the extra ones are dropped.
@@ -737,6 +783,220 @@ w.on('world', (e) => { score = e.loaded && e.data ? e.data.score : 0; });
 A save remembers which mods were enabled and how many of their things are in the world. If the player loads it without the mod, the game
 warns them: the mod’s items are removed, its materials become sample materials — the save always opens. A custom map from the editor
 remembers the mods whose items and materials are on it.
+
+### 4.12. Keyboard and touch
+
+A mod hears keys and fingers itself — not only through its own tool. Works on PC and on phones.
+
+**Keys.** The `key` event comes on press (`down: true`; held — repeats with `repeat: true`) and on release (`down: false`).
+`code` is the physical key, independent of the layout: `'KeyW'`, `'Space'`, `'ArrowLeft'`, `'Digit1'`, `'ShiftLeft'`; `key` is what got typed
+(`'w'`), empty on release; `shift` — whether Shift is held. `w.key('KeyW')` — is the key held now, `w.keys` — all held keys.
+
+- Keys reach the mod only while the player is in the game: not in the menu, the console or text fields. Combos with Ctrl, Alt and Cmd don’t reach mods.
+- Return `true` on press to **take** the key: the game won’t handle it (e.g. `W` won’t move the camera, `P` won’t pause).
+  `Esc` and `~` can’t be taken — the menu and the console are always at hand. Take only what you really need and say so in `hint` or `details`.
+- Phones have no keyboard — give another way: touch (below) or the tool’s slider.
+
+**Fingers and mouse.** The `pointer` event comes for each finger separately, so two or three fingers at once are visible. `type` — `'down'` (pressed),
+`'move'` (dragged), `'up'` (released), `'cancel'` (the system interrupted the touch); `id` — the finger’s number, the same from press to release;
+`x`, `y` — the point in the world; `sx`, `sy` — on screen, in the same pixels as `hud`; `touch` — a finger, `mouse` — a mouse, `button` — the mouse button (0 — left).
+A mouse without a pressed button sends no events — where it is now is in `w.pointer`.
+
+- Return `true` on `'down'` to **take** the finger: the game won’t see it — no tool, no camera, no pinch. Its moves and release
+  come with `taken: true`. That’s how you make your own on-screen button: draw it in `hud` and take touches on it.
+- Fingers that aren’t taken are handled by the game as usual (tool, camera, two-finger zoom); the mod just sees them.
+
+```js
+// a “Boom” button in the screen corner: tapping it — a blast in the middle of the screen; Space does the same from the keyboard
+const btn = { x: 0, y: 0, w: 90, h: 44 };
+const inBtn = (sx, sy) => sx >= btn.x && sx <= btn.x + btn.w && sy >= btn.y && sy <= btn.y + btn.h;
+const boom = () => { const c = w.camera; w.explode(c.x, c.y, 40, 600); };
+w.on('hud', (ctx, width, height, free) => {
+  btn.x = free.right - btn.w - 12; btn.y = free.top + 12;
+  ctx.fillStyle = 'rgba(200,40,30,0.85)';
+  ctx.fillRect(btn.x, btn.y, btn.w, btn.h);
+  ctx.fillStyle = '#fff'; ctx.font = '600 16px sans-serif';
+  ctx.fillText('Boom', btn.x + 22, btn.y + 28);
+});
+w.on('pointer', (e) => {
+  if (e.type === 'down' && inBtn(e.sx, e.sy)) { boom(); return true; }   // finger taken: the tool under the button won't fire
+});
+w.on('key', (e) => {
+  if (e.code === 'Space' && e.down && !e.repeat) { boom(); return true; } // Space no longer drags the camera
+});
+```
+
+### 4.13. Pictures in drawing
+
+`w.addImage(id, data)` — a mod picture: `'data:image/png;base64,…'` (png, jpeg, webp, gif; up to 1 MB, up to 64 pictures per mod).
+`w.image(id)` — its handle `{ id, ready, width, height }` (`null` if there’s none). You can draw it wherever the mod gets a canvas:
+in `draw`, `hud`, in a tool’s or an item’s `draw`.
+
+- `ctx.drawImage(w.image(id), x, y, width, height)` — the whole picture.
+- `ctx.drawImage(sheet, sx, sy, sw, sh, x, y, width, height)` — a piece of the picture: a frame from a sprite sheet. That’s how animation works — take a different piece every frame.
+- `ctx.createPattern(w.image(id), 'repeat')` — a pattern fill.
+- While the picture is loading (`ready` is `false`), drawing it is skipped. Pixel art without blur — `ctx.imageSmoothingEnabled = false`.
+- `drawImage` and `createPattern` take only a handle from `w.image` — a mod’s canvas accepts no other pictures.
+
+```js
+// a hero from a sprite sheet: 4 walking frames of 16 × 24 in one row (sheet 64 × 24); A and D — walk
+w.addImage('hero', 'data:image/png;base64,…');
+let hx = x, t = 0, dir = 1, moving = false;
+w.on('update', (dt) => {
+  const v = (w.key('KeyD') ? 1 : 0) - (w.key('KeyA') ? 1 : 0);
+  moving = v !== 0;
+  if (moving) { dir = v; hx += v * 60 * dt; t += dt; }
+});
+w.on('draw', (ctx) => {
+  const img = w.image('hero');
+  if (!img.ready) return;
+  const frame = moving ? Math.floor(t * 8) % 4 : 0;           // 8 frames per second
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(hx, w.groundY(hx));
+  ctx.scale(dir, 1);                                           // walking left — the frame is mirrored
+  ctx.drawImage(img, frame * 16, 0, 16, 24, -8, -24, 16, 24);
+});
+```
+
+**A sprite sheet — how to prepare it.** Frames in one row, cells of the same size, transparent background, the character centered in every cell at the same scale;
+all facing one way (the mod mirrors them for the other, `ctx.scale(-1, 1)`). **Leave room for zoom in the frame size:** a mod draws in world
+pixels, and the game stretches the world on screen up to 4 times, on a phone 2–3 times more for screen density. A hero 34 world pixels tall
+takes 140–270 screen points when zoomed in, and a 48–64 pixel frame goes blurry. Good: a cell 4–5 times the hero’s world height (for a 34-pixel
+hero — 140–180), with smoothing: `ctx.imageSmoothingEnabled = true` before `drawImage`. Larger is fine, but watch the weight (5.2).
+
+### 4.14. Buttons and windows
+
+#### `w.addButton(description)` — a button on the control panel
+
+The button goes into the game’s top control panel, before “Help”, and looks like the game’s buttons. Up to 6 buttons per mod.
+
+| Field | What it is |
+|---|---|
+| `id` | A short name in Latin letters (required) |
+| `name` | The tooltip, up to 40 characters (required) |
+| `icon` | Icon: an SVG path in a 24 × 24 box, like a tool’s (`addTool`). Without it — the common mods icon |
+| `toggle` | `true` — a toggle button: highlighted while on |
+| `on` | The toggle starts switched on |
+| `onClick(on)` | Pressed. For a toggle, `on` — whether it’s on now |
+
+`w.setButton(id, { on, name })` — switch a toggle on or off, change the tooltip.
+
+#### `w.openWindow(description)` — a window
+
+A window over the game — the game builds it in its own style from the description. No markup or custom styling: only text and the fields below.
+One window at a time: a new one closes the previous. While it’s open, keys go only to it (not to the game or the `key` event), `Esc` closes it.
+
+| Field | What it is |
+|---|---|
+| `title` | The title (without it — the mod’s name) |
+| `text` | Text under the title, up to 600 characters; line breaks are kept |
+| `items` | The window’s fields, up to 24 (table below) |
+| `buttons` | Buttons at the bottom, up to 4: `{ id, label, accent, close }`. `accent` — yellow; a pressed button closes the window, `close: false` — doesn’t |
+| `pause` | `true` — the game is paused while the window is open |
+| `onChange(id, value, values)` | A field changed: which one, its new value and all values |
+| `onButton(id, values)` | A button was pressed (at the bottom or among the fields) |
+| `onClose(values)` | The window was closed: by a button, `Esc` or the cross |
+
+| Field (`type`) | Description | Value |
+|---|---|---|
+| `'text'` | `{ type, id, text }` — a line of text | — |
+| `'slider'` | `{ type, id, label, min, max, step, value, unit }` — a slider | a number |
+| `'toggle'` | `{ type, id, label, value, hint }` — a switch | `true` / `false` |
+| `'choice'` | `{ type, id, label, options, value }` — one of 2–8: `options` — strings or `{ id, label }` | the chosen `id` |
+| `'input'` | `{ type, id, label, value, max, placeholder }` — a text field (up to `max` characters, 60) | a string |
+| `'button'` | `{ type, id, label, accent, close }` — a button among the fields (doesn’t close the window unless `close: true`) | — |
+
+`w.openWindow` returns the window: `open` — is it open, `values` — all values, `set(id, value)` — change a field (for `'text'` — its text),
+`close()` — close it. `w.closeWindow()` — close the mod’s window.
+
+```js
+// a button on the control panel opens the hero window
+let speed = 5, fly = true;
+w.addButton({
+  id: 'hero', name: { ru: 'Герой', en: 'Hero' }, icon: 'M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z',
+  onClick() {
+    w.openWindow({
+      title: 'Hero', text: 'Set up flying.', pause: true,
+      items: [
+        { type: 'slider', id: 'speed', label: 'Speed', min: 1, max: 10, value: speed },
+        { type: 'toggle', id: 'fly', label: 'Flying', value: fly, hint: 'WASD — fly' },
+      ],
+      buttons: [{ id: 'ok', label: 'Done', accent: true }],
+      onClose(v) { speed = v.speed; fly = v.fly; w.toast('Speed ' + speed); },
+    });
+  },
+});
+```
+
+### 4.15. Mod settings
+
+#### `w.addSetting(description)` — a setting
+
+A mod with settings gets a “Settings” button in its row on the “Mods” page. The player changes them there; values are kept on the device
+and survive restarting the game and turning off or updating the mod. “Reset” returns the defaults. Up to 16 settings per mod.
+
+| Field | What it is |
+|---|---|
+| `id`, `name` | A name in Latin letters and a label (required) |
+| `type` | `'slider'`, `'toggle'`, `'choice'` or `'input'` — like window fields (4.14) |
+| `def` | The default value |
+| `min`, `max`, `step`, `unit` | For a slider; for `'input'`, `max` is the string length |
+| `options` | For a choice: strings or `{ id, label }` |
+| `hint` | A small-print explanation |
+| `onChange(value)` | The player changed the setting |
+
+`addSetting` returns the current value; `w.setting(id)` — the value at any moment.
+
+```js
+w.addSetting({ id: 'power', name: { ru: 'Сила взрыва', en: 'Blast power' }, type: 'slider', min: 100, max: 2000, step: 100, def: 600 });
+w.addSetting({ id: 'fire', name: 'Set on fire', type: 'toggle', def: false, onChange(v) { w.toast(v ? 'With fire' : 'No fire'); } });
+w.addCommand('bang', () => { w.explode(x, y, 40, w.setting('power'), { fire: w.setting('fire') ? 0.6 : 0 }); return 'Bang!'; });
+```
+
+### 4.16. Links between mods
+
+A mod can open its functions to other mods, and another mod can take them. That’s how libraries work: one mod knows how, others use it.
+
+- `w.share({ … })` — open: functions and plain data (numbers, strings, lists, objects), up to 64 names. Calling it again replaces what’s open.
+- `w.use(id)` — take from the mod with this `id`: an object with the same names, or `null` (no such mod, it’s off, or it opened nothing).
+  A function works as its own mod’s function: an error in it is that mod’s error; if that mod is turned off, the call does nothing and returns `undefined`.
+  Data comes as a copy.
+- `needs: ['id']` in the mod description (section 3.1) — without these mods your mod won’t start (“needs the mod…”), and at game start it starts after them.
+
+```js
+// the library mod "jetpack-lib" opens its functions
+w.share({
+  version: 1,
+  launch(id, power) { return w.pushPerson(id, 0, -power); },
+});
+// another mod (with needs: ['jetpack-lib'] in its description) takes them
+const lib = w.use('jetpack-lib');
+if (lib && lib.version >= 1) w.findPeople({ x, y, radius: 60 }).forEach((p) => lib.launch(p.id, 700));
+```
+
+### 4.17. Camera
+
+`w.follow(x, y)` — the camera keeps a world point at the center of the screen. Call it **every step** (in `update`): this way the camera flies
+after the mod's hero at any speed, and the hero doesn't jitter on screen. Stop calling it — a quarter second later the camera is the player's again. Zoom stays with the player.
+
+- The player comes first: dragged the camera with the mouse, a finger, Space or the arrows — following waits a second and a half after that. A two-finger pinch (zoom) doesn't interrupt it.
+- The game comes before the mod: while the camera pulls back after a nuclear blast, the player flies a drone or the camera follows a citizen (the "Status" window), and also on pause
+  and in the menu, the command does nothing and returns `false`. Took the point — `true`.
+- Two mods ask for the camera — the one that called last leads.
+- Flying a hero with WASD — take those keys (the `key` event, section 4.12), or they will pull the camera too.
+
+```js
+// the mod's hero flies with WASD, the camera follows
+let hx = w.camera.x, hy = w.camera.y;
+w.on('key', (e) => ['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code));      // take WASD from the game camera
+w.on('update', (dt) => {
+  const vx = (w.key('KeyD') ? 1 : 0) - (w.key('KeyA') ? 1 : 0);
+  const vy = (w.key('KeyS') ? 1 : 0) - (w.key('KeyW') ? 1 : 0);
+  hx += vx * 900 * dt; hy += vy * 900 * dt;
+  w.follow(hx, hy);
+});
+w.on('draw', (ctx) => { ctx.fillStyle = '#e8b030'; ctx.fillRect(hx - 4, hy - 9, 8, 18); });
+```
 
 ---
 
@@ -1266,6 +1526,8 @@ The game writes “Mod “…”: error — …”. Common texts (written by the
 | `Cannot read properties of null` | `getBlock` returned `null` — the cell is empty | Check the result |
 | `window is not defined`, `document is not defined` | The mod doesn’t see the page | Do everything through the control panel |
 | `fetch is not defined` | The mod doesn’t go online | — |
+| `a mod can’t create code from a string` | `eval`, `new Function`, `setTimeout` with a string | Write the code in the mod itself; for delays use `w.after` |
+| `a mod can’t load other files (import)` | The code has `import(…)` | Keep everything in one mod file |
 | `sound: no sound “…”` | No such sound | The list — `w.sounds` and section 10.3 |
 | `setBlock: no such material “…”` | No such material | The list — `w.materials` and section 10.1 |
 | `spawnItem: no item “…”` | No such item | The list — `w.items` and section 10.2 |
@@ -1380,6 +1642,10 @@ My mod: (describe in your own words what it should do)
   **don’t disappear and aren’t renamed**: a mod made today works in future versions of the game.
 - New commands appear in the control panel as versions are released. If a mod uses a new command and the player hasn’t updated yet,
   check whether it exists: `if (w.newCommand) …`. The game version is `w.game`.
+- **New in 2.2:** keyboard and touch (4.12), images (4.13), buttons and windows (4.14), mod settings (4.15), links between mods (4.16),
+  camera (4.17), the `incident` event (4.9), the Front battle — `w.war`, `w.warCall`, `w.warSoldiers` (4.2, 4.6). 2.1 doesn’t have them — check: `if (w.follow) …`,
+  `if (w.war !== undefined) …`. (These changes were announced as “2.1.1” — they came out in 2.2.) 2.2 also closes workarounds that let a mod reach
+  the page past the control panel: a mod that relied on them stops working — rewrite it with control panel commands.
 - A mod with an `api` higher than the game understands doesn’t install: “the mod was made for a newer version of the game — update the game”.
 - Mods don’t update themselves: the player installs a new version the same way as the first — with the same `id` it replaces the old one.
 
@@ -1429,7 +1695,7 @@ For `spawnItem` and `findItems` (the full list — `w.items`):
 - **Home:** `sofa`, `armchair`, `ctable`, `dtable`, `chair`, `bed`, `nightstand`, `wardrobe`, `bookshelf`, `sideboard`, `trunk`, `tv`, `crt`,
   `fridge`, `stove`, `counter`, `washer`, `bathtub`, `toilet`, `bsink`, `radiator`, `piano`, `plant`, `flamp`, `chandelier`, `clamp`,
   `rlamp`, `flpanel`, `box`.
-- **Office & shop:** `desk`, `ochair`, `filing`, `cooler`, `reception`, `rack`, `vending`, `shelf`, `showcase`, `counter2`, `shopsign`,
+- **Office & shop:** `desk`, `ochair`, `filing`, `cooler`, `reception`, `rack`, `vending`, `shelf`, `showcase`, `counter2`, `shopsign`, `roofsign`,
   `teller`, `safe`, `atm`, `wchairs`, `qline`, `ratesboard`, `banksign`, `hbed`, `medcab`, `optable`, `console`, `mimic`, `swatsign`, `medsign`, `karsign`, `gratebox`,
   `monitors`, `cctv`.
 - **Street:** `tree`, `bench`, `slamp`, `hydrant`, `trash`, `gassign`, `hvac`, `beacon`, `buoy`, `lhlamp`.
