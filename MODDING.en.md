@@ -154,8 +154,8 @@ The functions the mod hands to the game (a tool tap, an event handler) are calle
   They must differ within one kind: two tools `'boom'` in one mod is an error. In different mods they may coincide:
   the game adds the mod’s `id` to them.
 - **Names** — everything the player sees (`name`, `hint`, the slider label) — write in two languages: `{ ru: 'Титан', en: 'Titanium' }`.
-  The game shows the right one. A plain string works too — then it is shown in both languages. The game language is `w.lang`
-  (`'ru'` or `'en'`).
+  The game shows the right one. A plain string works too — then it is shown in every language. You can add Vietnamese and Chinese too (`vi`, `zh`):
+  without them, players in those languages see English. The game language is `w.lang` (`'ru'`, `'en'`, `'vi'` or `'zh'`).
 
 ### 3.3. Coordinates
 
@@ -426,7 +426,7 @@ All of these are copies at the moment of the call.
 |---|---|
 | `w.api` | The mod format version the game understands (1 for now) |
 | `w.game` | Game version as a string: `'2.0'` |
-| `w.lang` | Game language: `'ru'` or `'en'` |
+| `w.lang` | Game language: `'ru'`, `'en'`, `'vi'` or `'zh'` |
 | `w.cell` | Cell size in pixels: 6 |
 | `w.world` | `{ width, height, cols, rows, cell, groundY, map, seed, time, night, gravity, paused }`: world size in pixels and in cells, the usual street level (one number for the whole world; on hills and in hollows the ground is higher or lower — the top of the ground there is `w.groundY(x)`), which map and its number, world seconds, whether it’s night, gravity in g, whether the game is paused |
 | `w.camera` | `{ x, y, zoom, left, top, right, bottom }`: centre of the view, zoom, edges of the view in world pixels |
@@ -442,7 +442,7 @@ All of these are copies at the moment of the call.
 | `w.sounds` | Game sounds that `w.sound` plays — a list of names |
 | `w.groundY(x)` | Top of the ground at point `x` (without buildings), pixels |
 | `w.topY(x)` | Top of anything solid at point `x` (the roof if there’s a house), pixels |
-| `w.getBlock(col, row)` | The block in a cell: `null` (empty) or `{ material, hp, burning, reinforced, rubble }` — material, share of strength 0–1, whether it burns, whether it has rebar, whether it is rubble |
+| `w.getBlock(col, row)` | The block in a cell: `null` (empty) or `{ material, hp, burning, reinforced, rubble, pass }` — material, share of strength 0–1, whether it burns, whether it has rebar, whether it is rubble, whether it is pass-through (people walk “behind” it, like past the stove of a ready-made house) |
 | `w.blockAt(x, y)` | The same by a point in pixels |
 
 ```js
@@ -455,10 +455,12 @@ if (b && b.material === 'glass') w.toast('Glass here');
 People and items in a circle (without `radius` — in the whole world; no more than 400). `alive: true` — only the living; `kind` — only
 items of this kind (your short `id` or a game item name).
 
-A person: `{ id, x, y, vx, vy, hp, dead, down, burning, zombie, armed, panic, kind, injuries }` — id, point (the waist), speed, health 0–100,
+A person: `{ id, x, y, vx, vy, hp, dead, down, burning, zombie, armed, panic, kind, injuries, family }` — id, point (the waist), speed, health 0–100,
 whether dead, whether lying (fell, thrown), burning, a zombie, armed, panicking; `kind` — `'citizen'`, `'service'` (rescuers,
 police, guards, SWAT), `'bandit'`, `'zombie'`; `injuries` — injuries by body part `{ head, body, leftArm, rightArm, leftLeg, rightLeg }`:
 0 — fine, 1 — bruise, 2 — fracture or wound, 3 — severe injury, 4 — torn off. `w.hurtPerson` hits a random spot.
+`family` — relatives and friends: a list of `{ id, rel }`, `rel` is `'spouse'`, `'child'`, `'parent'`, `'sibling'` or `'friend'`;
+empty for services, bandits, soldiers and loners without friends.
 
 An item: `{ id, kind, x, y, angle, vx, vy, width, height, mass, hp, burning, hanging }` — id, kind, centre, rotation, speed,
 size, mass, share of strength 0–1, whether it burns, whether it hangs.
@@ -477,7 +479,7 @@ for (const h of w.findPeople({ x, y, radius: 120, alive: true })) {
 
 | Command | What it does | Returns |
 |---|---|---|
-| `w.setBlock(col, row, material)` | Places a block in an empty cell (not in water, not in an item) | `true` — placed |
+| `w.setBlock(col, row, material, { pass })` | Places a block in an empty cell (not in water, not in an item). `pass: true` — pass-through: it carries weight, but people, bullets, debris and water go through it | `true` — placed |
 | `w.removeBlock(col, row, debris)` | Removes a block. `debris = true` — breaks it with debris, like a hit; otherwise the block just disappears. Doesn’t remove ground and bedrock | `true` — removed |
 | `w.damageBlock(col, row, damage)` | Takes strength away (50 by default) | `true` — the block is destroyed |
 
@@ -496,7 +498,7 @@ for (let k = 0; k < 5; k++) w.setBlock(col, row - k, 'brick');
 |---|---|
 | `w.explode(x, y, radius, power, { fire, napalm, silent })` | A blast. Radius 4–200 (40 by default), power 1–2000 (400). `fire` — how much fire, 0–1 (0.4); `napalm: true` — a burning mixture; `silent: true` — no sound |
 | `w.shoot(projectile)` | Your own projectile (below) |
-| `w.bomb(x, y, radius, power)` | An air bomb falls from above exactly onto the point, punching through the roof and floors above it. 68 and 620 by default |
+| `w.bomb(x, y, radius, power, kind)` | An air bomb falls from above exactly onto the point, punching through the roof and floors above it. 68 and 620 by default. `kind` — `'he'` high-explosive (default), `'cluster'` (opens above the target and scatters bomblets), `'bunker'` bunker buster (goes through every floor and explodes in the ground), `'fire'` incendiary (burning mix spreads along the floor), `'fae'` thermobaric (a cloud flows into rooms and ignites) |
 | `w.rocket(x0, y0, x1, y1, radius, power)` | A rocket flies from point (`x0`, `y0`) towards (`x1`, `y1`) and punches through an outer wall. 37 and 480 by default |
 | `w.molotov(x, y, radius)` | A Molotov cocktail thrown from the side. Fire radius 10–90 (42) |
 | `w.fire(x, y, strength)` | Set fire to the block at the point (or the wall behind it). Strength 1–255 (140) |
@@ -1642,6 +1644,7 @@ My mod: (describe in your own words what it should do)
   **don’t disappear and aren’t renamed**: a mod made today works in future versions of the game.
 - New commands appear in the control panel as versions are released. If a mod uses a new command and the player hasn’t updated yet,
   check whether it exists: `if (w.newCommand) …`. The game version is `w.game`.
+- **New in 2.3:** five kinds of air bombs — the fifth argument of `w.bomb(x, y, radius, power, kind)` (4.4); pass-through blocks — `w.setBlock(…, { pass: true })` and `pass` in `w.getBlock` (4.2, 4.3); a person’s family and friends — `family` (4.2). 2.2 doesn’t have them — check the fields themselves: `p.family !== undefined`.
 - **New in 2.2:** keyboard and touch (4.12), images (4.13), buttons and windows (4.14), mod settings (4.15), links between mods (4.16),
   camera (4.17), the `incident` event (4.9), the Front battle — `w.war`, `w.warCall`, `w.warSoldiers` (4.2, 4.6). 2.1 doesn’t have them — check: `if (w.follow) …`,
   `if (w.war !== undefined) …`. (These changes were announced as “2.1.1” — they came out in 2.2.) 2.2 also closes workarounds that let a mod reach
