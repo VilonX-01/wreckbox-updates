@@ -455,12 +455,13 @@ if (b && b.material === 'glass') w.toast('Glass here');
 People and items in a circle (without `radius` — in the whole world; no more than 400). `alive: true` — only the living; `kind` — only
 items of this kind (your short `id` or a game item name).
 
-A person: `{ id, x, y, vx, vy, hp, dead, down, burning, zombie, armed, panic, kind, injuries, family }` — id, point (the waist), speed, health 0–100,
+A person: `{ id, x, y, vx, vy, hp, dead, down, burning, zombie, armed, panic, kind, injuries, family, ill }` — id, point (the waist), speed, health 0–100,
 whether dead, whether lying (fell, thrown), burning, a zombie, armed, panicking; `kind` — `'citizen'`, `'service'` (rescuers,
 police, guards, SWAT), `'bandit'`, `'zombie'`; `injuries` — injuries by body part `{ head, body, leftArm, rightArm, leftLeg, rightLeg }`:
 0 — fine, 1 — bruise, 2 — fracture or wound, 3 — severe injury, 4 — torn off. `w.hurtPerson` hits a random spot.
 `family` — relatives and friends: a list of `{ id, rel }`, `rel` is `'spouse'`, `'child'`, `'parent'`, `'sibling'` or `'friend'`;
 empty for services, bandits, soldiers and loners without friends.
+`ill` — illness: 0 — healthy, 1 — unwell, 2 — moderate (will faint, treated on the spot), 3 — severe (faints and needs intensive care).
 
 An item: `{ id, kind, x, y, angle, vx, vy, width, height, mass, hp, burning, hanging }` — id, kind, centre, rotation, speed,
 size, mass, share of strength 0–1, whether it burns, whether it hangs.
@@ -693,8 +694,9 @@ Scenarios in the `incident` event (`kind` → `phase` and details; `side`: `0` �
 | `'riot'` — prison riot | `'start'`, `'end'` | `count` — how many rose up; at the end `result`: `'quelled'` or `'lost'` (the inmates hold the zone), `caught` |
 | `'escape'` — prison escape | `'alarm'`, `'end'` | at the end `result`: `'escaped'`, `'part'` — some got away, `'caught'` — all caught, `'foiled'`; `escaped`, `caught` |
 | `'rally'` — rally at the prison | `'start'`, `'clash'` — police begin dispersing it, `'end'` | `count` — people on the square; at the end `result`: `'dispersed'`, `'burn'`, `'lost'`, `'over'`, `caught` |
-| `'robbery'` — robbery | `'start'`, `'end'` | `count` — robbers; at the end `result`: `'escaped'` with `loot` or `'caught'` |
+| `'robbery'` — robbery | `'start'`, `'chase'` — police chase the gang's car, `'end'` | `count` — robbers; for the chase `spikes` — whether spikes are on the road; at the end `result`: `'escaped'` with `loot` or `'caught'` |
 | `'horde'` — a zombie crowd came | `'start'` | `count` |
+| `'virus'` — a Virus outbreak | `'start'`, `'end'` | `level` — severity 1–3; at the end `count` — how many residents fell ill |
 | `'battle'` — Front: new battle | `'start'` | `round`, `score` |
 | `'capture'` — Front: capture point | `'start'` — taken, `'end'` — lost | `side`, `point` — point number (0–2) |
 | `'win'` — Front: battle over | `'end'` | `side` — the winner, `result`: `'hq'` HQ destroyed, `'hold'` all points held, `'storm'` base stormed, `'quiet'` both ran out of reserve; `score`, `round` |
@@ -1644,6 +1646,7 @@ My mod: (describe in your own words what it should do)
   **don’t disappear and aren’t renamed**: a mod made today works in future versions of the game.
 - New commands appear in the control panel as versions are released. If a mod uses a new command and the player hasn’t updated yet,
   check whether it exists: `if (w.newCommand) …`. The game version is `w.game`.
+- **New in 2.4:** a person's illness — `ill` (4.2), the `'virus'` scenario and the `'chase'` phase of a robbery in the `incident` event (4.9). 2.3 doesn’t have them — check the field itself: `p.ill !== undefined`.
 - **New in 2.3:** five kinds of air bombs — the fifth argument of `w.bomb(x, y, radius, power, kind)` (4.4); pass-through blocks — `w.setBlock(…, { pass: true })` and `pass` in `w.getBlock` (4.2, 4.3); a person’s family and friends — `family` (4.2). 2.2 doesn’t have them — check the fields themselves: `p.family !== undefined`.
 - **New in 2.2:** keyboard and touch (4.12), images (4.13), buttons and windows (4.14), mod settings (4.15), links between mods (4.16),
   camera (4.17), the `incident` event (4.9), the Front battle — `w.war`, `w.warCall`, `w.warSoldiers` (4.2, 4.6). 2.1 doesn’t have them — check: `if (w.follow) …`,

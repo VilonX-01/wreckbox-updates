@@ -1,37 +1,37 @@
 {
-  "version": "2.3",
-  "date": "2026-12-19",
+  "version": "2.4",
+  "date": "2026-12-27",
   "url": "https://itslamba.itch.io/wreckbox",
   "notes": [
-    "Новая физика обрушений: кладка трескается по швам, перекрытия провисают и ломаются, башни кренятся и оседают",
-    "Новый ядерный взрыв: огненный шар, гриб из клубов дыма, ударная волна сбивает дроны и вертолёты",
-    "Пять видов бомб: кассетная, бетонобойная, зажигательная, объёмно-взрывная и прежняя фугасная",
-    "Семьи и друзья: жители ждут и спасают своих, ходят в гости; родню видно по кнопке «Кто это»",
-    "Новое небо: пиксельные облака, солнце и луна, у каждой карты своя природа на горизонте",
-    "Игра быстрее, особенно на телефоне. Новые языки — вьетнамский и китайский, пиксельные значки панели"
+    "Вирус: коснитесь жителя, выберите тяжесть — болезнь волнами расходится по кварталам, город надевает маски",
+    "Скорая по-настоящему: врачи выносят больного на каталке, везут в больницу и кладут на койку",
+    "Соседи не бросят: постучат и вызовут полицию, а та выбьет дверь и поможет до приезда скорой",
+    "Погоня: полиция преследует машину грабителей и выкладывает на дороге шипы",
+    "Жители подробнее: рубашки, худи и платья, причёски и бороды, врачи в халатах",
+    "Двери не открываются сами, машины служб не ломаются на ровном месте, а язык легко сменить кнопкой 🌐 в меню"
   ],
   "notes_en": [
-    "New collapse physics: brickwork cracks along the joints, floors sag and snap, towers lean and settle",
-    "New nuclear blast: a fireball, a mushroom cloud of billowing smoke, a shock wave that knocks down drones and helicopters",
-    "Five kinds of bombs: cluster, bunker buster, incendiary, thermobaric and the classic high-explosive",
-    "Families and friends: residents wait for and rescue their own and visit each other; see relatives with “Who is it”",
-    "A new sky: pixel clouds, sun and moon, and every map has its own landscape on the horizon",
-    "The game runs faster, especially on phones. New languages — Vietnamese and Chinese — and pixel toolbar icons"
+    "Virus: tap a resident and pick how severe it is — the illness spreads through the blocks in waves and the city puts on masks",
+    "A real ambulance service: medics bring the patient out on a stretcher, drive to the hospital and put them to bed",
+    "Neighbours look out for each other: they knock and call the police, who break down the door and help until the ambulance arrives",
+    "Pursuit: police chase the robbers’ car and lay spike strips on the road",
+    "More detailed residents: shirts, hoodies and dresses, hairstyles and beards, doctors in white coats",
+    "Doors no longer open on their own, emergency vehicles don’t break down on flat road, and the 🌐 button in the menu switches the language"
   ],
   "notes_vi": [
-    "Vật lý sụp đổ mới: tường gạch nứt theo mạch vữa, sàn võng xuống và gãy, tòa tháp nghiêng rồi lún xuống",
-    "Vụ nổ hạt nhân mới: quả cầu lửa, đám mây hình nấm cuồn cuộn khói, sóng xung kích quật ngã drone và trực thăng",
-    "Năm loại bom: bom chùm, bom phá boong-ke, bom cháy, bom nhiệt áp và bom phá quen thuộc",
-    "Gia đình và bạn bè: cư dân chờ và cứu người thân, sang nhà nhau chơi; xem người thân bằng nút “Người này là ai”",
-    "Bầu trời mới: mây, mặt trời và mặt trăng kiểu pixel, mỗi bản đồ có thiên nhiên riêng ở đường chân trời",
-    "Trò chơi chạy nhanh hơn, nhất là trên điện thoại. Ngôn ngữ mới — tiếng Việt và tiếng Trung — và biểu tượng thanh công cụ kiểu pixel"
+    "Vi-rút: chạm vào một cư dân và chọn mức độ nặng — bệnh lan theo từng đợt qua các khu phố, cả thành phố đeo khẩu trang",
+    "Cấp cứu như thật: bác sĩ đưa người bệnh ra bằng cáng, chở tới bệnh viện và đặt lên giường",
+    "Hàng xóm không bỏ mặc: họ gõ cửa và gọi cảnh sát, cảnh sát phá cửa và sơ cứu tới khi xe cứu thương đến",
+    "Truy đuổi: cảnh sát đuổi theo xe của bọn cướp và rải dải đinh trên đường",
+    "Cư dân chi tiết hơn: áo sơ mi, áo hoodie, váy, kiểu tóc và râu, bác sĩ mặc áo blouse trắng",
+    "Cửa không còn tự mở, xe cứu hộ không hỏng giữa đường bằng, và dễ dàng đổi ngôn ngữ bằng nút 🌐 trong menu"
   ],
   "notes_zh": [
-    "全新倒塌物理：砖墙沿灰缝开裂，楼板下垂并折断，高楼倾斜后下沉",
-    "全新核爆：火球、翻滚烟团组成的蘑菇云，冲击波能击落无人机和直升机",
-    "五种炸弹：集束弹、钻地弹、燃烧弹、温压弹，以及原来的高爆弹",
-    "家人与朋友：居民会等待并营救亲人、互相串门；点“这是谁”查看亲属",
-    "全新天空：像素风的云、太阳和月亮，每张地图的地平线都有自己的自然风光",
-    "游戏更流畅，手机上尤其明显。新增越南语和中文，以及像素风工具栏图标"
+    "病毒：点一位居民并选择严重程度——疾病一波波传遍街区，全城戴上口罩",
+    "真正的急救：医生用担架床把病人推出来，送到医院，安置在病床上",
+    "邻居不会袖手旁观：他们会敲门、报警，警察破门而入，在救护车赶到前先行救助",
+    "追捕：警察追赶劫匪的汽车，并在路上铺设路障钉",
+    "居民更精细：衬衫、卫衣和连衣裙，各种发型和胡子，医生穿着白大褂",
+    "门不再自己打开，救援车辆不会在平地上无故损坏，点菜单里的 🌐 按钮即可切换语言"
   ]
 }
